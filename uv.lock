@@ -2761,7 +2761,7 @@ requires-dist = [
     { name = "pywin32", marker = "sys_platform == 'win32'", specifier = ">=312" },
     { name = "pyyaml", specifier = ">=6.0.2,<7" },
     { name = "qasync", specifier = ">=0.27.1,<0.29" },
-    { name = "qfitswidget", specifier = ">=1.2.0" },
+    { name = "qfitswidget", specifier = ">=1.2.4" },
     { name = "qtawesome", specifier = ">=1.4.0,<2" },
     { name = "secretstorage", specifier = ">=3.5.0,<4" },
     { name = "sunpy", specifier = ">=7.0.1" },
@@ -3141,7 +3141,7 @@ wheels = [
 
 [[package]]
 name = "qfitswidget"
-version = "1.2.3"
+version = "1.2.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "astropy" },
@@ -3152,9 +3152,9 @@ dependencies = [
     { name = "opencv-python-headless" },
     { name = "qtpy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/89/43/5d3965b0f2ba9c11b5979042a5f9ee89cdddcf70979d2d48a13a0b95874d/qfitswidget-1.2.3.tar.gz", hash = "sha256:847906d45c2d39d761394244f106033d11b47de12da4a49dde25d841a08bee10", size = 25211, upload-time = "2026-10-04T20:12:37.798Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/db/51/5160cb86244093648809f4c72b78f63a979e1110baf8fd62ddcbd4e16699/qfitswidget-1.2.4.tar.gz", hash = "sha256:460d6b62336c00a2e508fb93ef0de34eb9f5ae12c18ba60dc6260561d8e9806b", size = 25578, upload-time = "2026-11-30T12:24:32.219Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/06/69/6194d1bc311af078ebe79477eb75f7bd7e6697276e2edab870da215d8bc7/qfitswidget-1.2.3-py3-none-any.whl", hash = "sha256:f30a69bde748e4ef985260c8c925461f3781ce01faddcc062d6389ebe17bf200", size = 31170, upload-time = "2026-10-04T20:12:36.726Z" },
+    { url = "https://files.pythonhosted.org/packages/7f/5f/d48c44a66f10fcc6a463604a84e7e56925ae0dcace4c3c35eee0294244da/qfitswidget-1.2.4-py3-none-any.whl", hash = "sha256:eb5e47542a0b46f8ce4fd517c8ea7919e5fc19a553f9761dd7221d8e21e27555", size = 31549, upload-time = "2026-11-30T12:24:31.501Z" },
 ]
 
 [[package]]
