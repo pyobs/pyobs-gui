@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import numpy.typing as npt
-from PySide6 import QtCore, QtWidgets  # type: ignore
+from PySide6 import QtCore, QtGui, QtWidgets  # type: ignore
 from qfitswidget import QFitsWidget  # type: ignore
 
 from pyobs.events import Event, NewImageEvent
@@ -98,6 +98,8 @@ class CloudCoverWidget(BaseWidget):
         self._state: CloudCoverState | None = None
         self._product: fits.HDUList | None = None
         self._product_filename: str | None = None
+        # product that arrived while hidden, drawn on the next show
+        self._pending: tuple[fits.HDUList, str] | None = None
         # layer the user picked; None: not picked yet, show the clouds
         self._chosen_layer: str | None = None
 
@@ -210,11 +212,29 @@ class CloudCoverWidget(BaseWidget):
             self.labelImage.setText(f"Could not load {event.filename}.")
             return False
 
-        self.show_product(product, event.filename)
+        if self.isVisible():
+            self.show_product(product, event.filename)
+        else:
+            # don't render while hidden, it blocks the event loop for a second or more; showEvent draws the latest one
+            self._pending = (product, event.filename)
         return True
+
+    def showEvent(self, event: QtGui.QShowEvent) -> None:
+        BaseWidget.showEvent(self, event)
+        if self._pending is not None:
+            # after the show has finished, not inside it
+            QtCore.QTimer.singleShot(0, self._show_pending)
+
+    def _show_pending(self) -> None:
+        if self._pending is not None:
+            product, filename = self._pending
+            self._pending = None
+            self.show_product(product, filename)
 
     def show_product(self, product: fits.HDUList, filename: str) -> None:
         """Show an overlay product, keeping the selected layer if the new product has it."""
+        # a newer product than the one waiting for the next show
+        self._pending = None
         self._product = product
         self._product_filename = filename
         self.labelImage.setText(filename.rsplit("/", 1)[-1])

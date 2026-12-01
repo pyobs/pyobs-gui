@@ -13,6 +13,10 @@ Entries for releases before this file existed were generated from commit subject
 
 - Cloud cover page for `ICloudCover` modules: the state and the latest all-sky image with the cloud, extinction or limiting magnitude map on top (pyobs-allsky-cloudcover's overlay product). Needs pyobs-core >= 2.33.0 and qfitswidget >= 1.3.1.
 
+### Changed
+
+- Image pages (camera data display, cloud cover) no longer draw new images while hidden, only the latest one when shown. Drawing a large frame blocked the event loop for over a second per image, even for pages nobody was looking at. Autosave still runs while hidden.
+
 ## [2.8.1] - 2026-10-17
 
 ### Changed

@@ -1,4 +1,4 @@
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import numpy as np
 import pytest
@@ -144,9 +144,38 @@ async def test_new_image_event(qapp) -> None:
     assert await widget._on_new_image(NewImageEvent("/cache/x.fits"), "allskycam") is False
     vfs.read_fits.assert_not_awaited()
 
-    assert await widget._on_new_image(NewImageEvent("/cache/cloudcover-1.fits"), "cloudcover") is True
+    with patch.object(widget, "isVisible", return_value=True):
+        assert await widget._on_new_image(NewImageEvent("/cache/cloudcover-1.fits"), "cloudcover") is True
     vfs.read_fits.assert_awaited_once_with("/cache/cloudcover-1.fits")
     assert widget.comboLayer.currentText() == "Clouds"
+
+
+@pytest.mark.asyncio
+async def test_new_image_while_hidden_drawn_on_show(qapp) -> None:
+    widget = _widget()
+    vfs = MagicMock(spec=VirtualFileSystem)
+    vfs.read_fits = AsyncMock(side_effect=[_product(), _product(night=False)])
+    widget.vfs = vfs
+
+    # hidden: nothing is drawn, only the latest product is kept
+    assert await widget._on_new_image(NewImageEvent("/cache/a.fits"), "cloudcover") is True
+    assert await widget._on_new_image(NewImageEvent("/cache/b.fits"), "cloudcover") is True
+    assert widget.imageView.ax.get_images() == []
+    assert widget._pending is not None and widget._pending[1] == "/cache/b.fits"
+
+    widget._show_pending()
+    assert widget.labelImage.text() == "b.fits"
+    assert widget._pending is None
+
+
+def test_newer_product_replaces_pending(qapp) -> None:
+    widget = _widget()
+    widget._pending = (_product(), "/cache/old.fits")
+    widget.show_product(_product(), "/cache/new.fits")
+
+    # the older one, waiting for the next show, must not overwrite the newer one
+    widget._show_pending()
+    assert widget.labelImage.text() == "new.fits"
 
 
 @pytest.mark.asyncio
