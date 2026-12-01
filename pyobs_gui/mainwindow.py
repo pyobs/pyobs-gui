@@ -26,6 +26,7 @@ from pyobs.interfaces import (
     IRunning,
     ITemperatures,
     IWeather,
+    ICloudCover,
     IVideo,
     IAutonomous,
     IRobotic,
@@ -54,6 +55,7 @@ from .telescopewidget import TelescopeWidget
 from .focuswidget import FocusWidget
 from .temperatureswidget import TemperaturesWidget
 from .weatherwidget import WeatherWidget
+from .cloudcoverwidget import CloudCoverWidget
 from .videograbwidget import VideoGrabWidget
 from .videowidget import VideoWidget
 from .qt.mainwindow_ui import Ui_MainWindow
@@ -110,6 +112,7 @@ MAIN_WIDGETS: List[MainWidgetEntry] = [
     MainWidgetEntry(IAcquisition, AcquisitionWidget, "Acquisition", "mdi.target"),
     MainWidgetEntry(IAutoGuiding, AutoGuidingWidget, "Auto guiding", "mdi.crosshairs-gps"),
     MainWidgetEntry(IWeather, WeatherWidget, "Weather", "fa5s.cloud-sun"),
+    MainWidgetEntry(ICloudCover, CloudCoverWidget, "Cloud cover", "fa5s.cloud"),
     # two entries sharing one interface: collect_main_widgets() matches every entry whose
     # interface the module implements (D2), so both render as separate tabs for any IVideo
     # module -- live view and the FITS-grab controls, fully independent widgets/state
