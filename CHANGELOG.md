@@ -9,6 +9,10 @@ Entries for releases before this file existed were generated from commit subject
 
 ## [Unreleased]
 
+### Added
+
+- Cloud cover page for `ICloudCover` modules: the state and the latest all-sky image with the cloud, extinction or limiting magnitude map on top (pyobs-allsky-cloudcover's overlay product). Needs pyobs-core >= 2.33.0 and qfitswidget >= 1.3.1.
+
 ## [2.8.1] - 2026-10-17
 
 ### Changed
