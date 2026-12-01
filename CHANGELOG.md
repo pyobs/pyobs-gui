@@ -16,6 +16,7 @@ Entries for releases before this file existed were generated from commit subject
 ### Changed
 
 - Image pages (camera data display, cloud cover) no longer draw new images while hidden, only the latest one when shown. Drawing a large frame blocked the event loop for over a second per image, even for pages nobody was looking at. Autosave still runs while hidden.
+- Require qfitswidget 1.3.3, which computes the cuts from a subsample instead of sorting the whole frame.
 
 ## [2.8.1] - 2026-10-17
 
