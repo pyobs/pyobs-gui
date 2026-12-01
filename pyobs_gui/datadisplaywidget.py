@@ -4,7 +4,7 @@ import logging
 import os
 from typing import Any, TYPE_CHECKING
 import numpy as np
-from PySide6 import QtWidgets, QtCore  # type: ignore
+from PySide6 import QtWidgets, QtCore, QtGui  # type: ignore
 
 os.environ["QT_API"] = "PySide6"
 from matplotlib.figure import Figure
@@ -148,6 +148,11 @@ class DataDisplayWidget(BaseWidget, Ui_DataDisplayWidget):
         # enable myself
         self.setEnabled(True)
 
+        # don't render while hidden (another page is shown), it blocks the event loop for a second or more on large
+        # frames; new_data stays set and showEvent draws it
+        if not self.isVisible():
+            return
+
         # trigger image update
         if self.new_data and self.data_filename is not None:
             # set filename
@@ -161,6 +166,12 @@ class DataDisplayWidget(BaseWidget, Ui_DataDisplayWidget):
 
             # reset
             self.new_data = False
+
+    def showEvent(self, event: QtGui.QShowEvent) -> None:
+        BaseWidget.showEvent(self, event)
+        if self.new_data:
+            # after the show has finished, not inside it
+            QtCore.QTimer.singleShot(0, self.update_gui)
 
     def show_fits_headers(self) -> None:
         if self.data is None:

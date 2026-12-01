@@ -18,6 +18,17 @@ from ._nuitka_astropy_patch import patch_generic_unit_parser
 # marker is evaluated here because pyobs_gui/__init__.py is guaranteed compiled in the binary.
 patch_generic_unit_parser(compiled="__compiled__" in globals())
 
+import warnings  # noqa: E402
+
+# TODO: remove when we require matplotlib>=3.11.3, which no longer touches the deprecated
+# Qt.AA_UseHighDpiPixmaps (https://github.com/matplotlib/matplotlib/pull/32455).
+warnings.filterwarnings(
+    "ignore",
+    message=r".*AA_UseHighDpiPixmaps.*",
+    category=DeprecationWarning,
+    module=r"matplotlib\.backends\.backend_qt",
+)
+
 from .gui import GUI
 from .camerawidget import CameraWidget
 from .datadisplaywidget import DataDisplayWidget

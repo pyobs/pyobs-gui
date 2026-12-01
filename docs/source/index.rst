@@ -198,6 +198,14 @@ Weather — drives ``IWeather``
 ================================
 Live sensor values plus a history plot.
 
+Cloud cover — drives ``ICloudCover``
+=======================================
+The cloud cover state (total and zenith cloud fraction, extinction, limiting magnitude, sky brightness, age of
+the image) and the latest all-sky image with the cloud, extinction or limiting magnitude map on top, with
+adjustable opacity. The image is the overlay product of pyobs-allsky-cloudcover (its ``overlay`` config
+section), announced with a ``NewImageEvent``; without it, only the numbers are shown. A GUI started between
+two results shows the image with the next one.
+
 Video — drives ``IVideo``
 ============================
 Live view (MJPEG/raw stream), grab a still, adjust exposure time/gain/image type.
