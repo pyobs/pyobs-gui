@@ -9,6 +9,8 @@ Entries for releases before this file existed were generated from commit subject
 
 ## [Unreleased]
 
+## [2.10.1] - 2026-12-04
+
 ### Fixed
 
 - On macOS outside an app bundle, desktop notifications were dropped silently and the test button reported no
