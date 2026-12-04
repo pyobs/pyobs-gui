@@ -1,5 +1,7 @@
 import logging
+import sys
 import threading
+from types import ModuleType
 from typing import Any
 from unittest.mock import MagicMock
 
@@ -8,7 +10,7 @@ from desktop_notifier import Urgency
 from PySide6 import QtCore
 
 from pyobs_gui.notifier import GuardedNotifier, NotifierError
-from pyobs_gui.notifier_backend import APP_NAME, DesktopNotifierBackend
+from pyobs_gui.notifier_backend import APP_NAME, DesktopNotifierBackend, _check_platform
 
 
 class FakeDesktopNotifier:
@@ -123,6 +125,39 @@ async def test_already_authorised_is_not_asked_for() -> None:
     backend, _ = _backend(fake)
     await backend.ensure_authorisation()
     assert fake.request_calls == 0
+
+
+# ── platform ──────────────────────────────────────────────────────────────
+
+
+@pytest.mark.asyncio
+async def test_an_unsupported_platform_is_reported_before_the_library_is_asked() -> None:
+    factory = MagicMock()
+
+    def check() -> None:
+        raise NotifierError("not supported here")
+
+    backend = DesktopNotifierBackend(notifier_factory=factory, ensure_identity=MagicMock(), check_platform=check)
+    for _ in range(2):
+        with pytest.raises(NotifierError, match="^not supported here$"):
+            await backend.send("a", "b", False, lambda: None)
+    factory.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "platform, bundle, supported", [("darwin", False, False), ("darwin", True, True), ("linux", False, True)]
+)
+def test_platform_check(monkeypatch: pytest.MonkeyPatch, platform: str, bundle: bool, supported: bool) -> None:
+    # the real module needs macOS libraries
+    module = ModuleType("desktop_notifier.backends.macos_support")
+    module.is_bundle = lambda: bundle  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "desktop_notifier.backends.macos_support", module)
+    monkeypatch.setattr("sys.platform", platform)
+    if supported:
+        _check_platform()
+    else:
+        with pytest.raises(NotifierError, match="not supported on macOS"):
+            _check_platform()
 
 
 # ── click ─────────────────────────────────────────────────────────────────

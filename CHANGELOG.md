@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Entries for releases before this file existed were generated from commit subjects.
 
+## [Unreleased]
+
+## [2.10.1] - 2026-12-04
+
+### Fixed
+
+- On macOS outside an app bundle, desktop notifications were dropped silently and the test button reported no
+  error. It now says that they are not supported on macOS (#226).
+
 ## [2.10.0] - 2026-12-01
 
 ### Added
@@ -16,7 +25,25 @@ Entries for releases before this file existed were generated from commit subject
 ### Changed
 
 - Image pages (camera data display, cloud cover) no longer draw new images while hidden, only the latest one when shown. Drawing a large frame blocked the event loop for over a second per image, even for pages nobody was looking at. Autosave still runs while hidden.
-- Require qfitswidget 1.3.3, which computes the cuts from a subsample instead of sorting the whole frame.
+- Require qfitswidget 1.3.3, which computes the cuts from a subsample instead of sorting the whole frame. Since 1.2.4 it also debayers RGGB/BGGR/GRBG images with correct colours and shows no colour bar for RGB images.
+
+## [2.9.1] - 2026-11-25
+
+### Fixed
+
+- Limit the height of the weather warning label in the main window to 32 px.
+
+## [2.9.0] - 2026-11-16
+
+### Added
+
+- The cooling widget shows the target temperature and the ramp state: "setpoint -> target" while a ramp runs, "warming setpoint -> target" while the cooler is off and warming up. Requires pyobs-core 2.24.0 or newer.
+
+## [2.8.2] - 2026-11-06
+
+### Fixed
+
+- The Events page failed to open with newer pyobs-core, which exports `EventFactory` from `pyobs.events`, and was removed from the GUI. Only `Event` subclasses are registered now.
 
 ## [2.8.1] - 2026-10-17
 
