@@ -2709,7 +2709,7 @@ wheels = [
 
 [[package]]
 name = "pyobs-gui"
-version = "2.10.0"
+version = "2.10.1"
 source = { editable = "." }
 dependencies = [
     { name = "astroplan" },
