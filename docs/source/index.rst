@@ -92,14 +92,15 @@ If nothing appears
 ==================
 
 Use the test button first. It reports an error if the system refuses, and says what to check if it
-does not. Notifications were checked on KDE Plasma and GNOME (Wayland) and on Windows 11, not yet on
-macOS.
+does not. Notifications were checked on KDE Plasma and GNOME (Wayland) and on Windows 11. They are
+not supported on macOS for now.
 
 * On every system, check that Do Not Disturb (Focus Assist on Windows) is off.
 * Windows shows a notification only for an app that has an entry in the Start Menu. pyobs-gui creates
   ``pyobs-gui`` there when it first sends a notification. Windows gives no error when it drops a
   notification, so if the entry was deleted, restart the GUI.
-* macOS asks for permission once. If it was refused, allow it for pyobs-gui in System Settings.
+* A test on macOS 26 showed no notification, neither from a ``pip`` install nor from an
+  ad-hoc signed app bundle started in a terminal.
 
 Available classes
 ******************
