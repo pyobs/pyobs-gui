@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Entries for releases before this file existed were generated from commit subjects.
 
+## [Unreleased]
+
+### Fixed
+
+- On macOS outside an app bundle, desktop notifications were dropped silently and the test button reported no
+  error. It now says that they are not supported on macOS (#226).
+
 ## [2.10.0] - 2026-12-01
 
 ### Added

@@ -1,6 +1,7 @@
 """`Notifier` backend on top of `desktop-notifier` -- see specs/2026-10-04-desktop-notifications.md.
 
-Checked on KDE, GNOME (Wayland) and Windows 11, see the spike results there. Not checked on macOS.
+Checked on KDE, GNOME (Wayland) and Windows 11, see the spike results there. Not supported on macOS
+for now, see pyobs-gui#226.
 """
 
 from __future__ import annotations
@@ -53,19 +54,37 @@ def _ensure_identity() -> None:
         log.warning("Notifications may not show on Windows: %s", e)
 
 
+def _check_platform() -> None:
+    """Outside an app bundle, `desktop-notifier` uses a dummy on macOS, which reports that it is
+    authorised and drops every notification, so this has to be checked before asking it.
+
+    Raises:
+        NotifierError: Notifications can't be shown on this system.
+    """
+    if sys.platform != "darwin":
+        return
+    from desktop_notifier.backends.macos_support import is_bundle
+
+    if not is_bundle():
+        raise NotifierError("Desktop notifications are not supported on macOS.")
+
+
 class DesktopNotifierBackend:
     def __init__(
         self,
         notifier_factory: Callable[[], Any] | None = None,
         ensure_identity: Callable[[], None] = _ensure_identity,
+        check_platform: Callable[[], None] = _check_platform,
     ) -> None:
         """
         Args:
             notifier_factory: Builds the `desktop_notifier.DesktopNotifier`, for tests.
             ensure_identity: Called once before it is built, for tests.
+            check_platform: Raises `NotifierError` if the system can't show notifications, for tests.
         """
         self._factory = notifier_factory
         self._ensure_identity = ensure_identity
+        self._check_platform = check_platform
         self._notifier: Any = None
         self._authorised = False
         self._relay = _ClickRelay()
@@ -87,13 +106,16 @@ class DesktopNotifierBackend:
         """Ask the system for permission if it wasn't given yet (macOS asks the user once).
 
         Raises:
-            NotifierError: Not allowed, or the backend doesn't work.
+            NotifierError: Not supported, not allowed, or the backend doesn't work.
         """
         if self._authorised:
             return
         try:
+            self._check_platform()
             notifier = self._get()
             allowed = await notifier.has_authorisation() or await notifier.request_authorisation()
+        except NotifierError:
+            raise
         except Exception as e:
             raise NotifierError(f"Could not check the notification permission: {e}") from e
         if not allowed:

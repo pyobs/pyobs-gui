@@ -45,6 +45,9 @@ send a second one while the script's own window is focused.
 - [ ] macOS (needs a machine, run from a pip install, no app bundle): authorization prompt appears
       and `has_authorisation()` reflects
       the answer, toast shows, click fires, behavior while the app is frontmost.
+      External test 2026-10-18 on macOS 26 (#226): outside an app bundle `desktop-notifier` uses a
+      dummy that drops everything, an ad-hoc signed bundle started from a terminal was refused. The
+      backend now raises outside a bundle, and macOS is documented as unsupported for now.
 - [ ] Decision gate, per platform as results come in: write down "desktop-notifier" or
       "fallback" (QtDBus + Windows toast library, macOS needs its own backend) and update the
       design doc.
