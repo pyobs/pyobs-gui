@@ -1,6 +1,6 @@
 [project]
 name = "pyobs-gui"
-version = "2.10.1"
+version = "2.10.2"
 description = "A remote GUI for pyobs"
 authors = [{ name = "Tim-Oliver Husser", email = "thusser@uni-goettingen.de" }]
 requires-python = ">=3.11"
@@ -52,6 +52,7 @@ dev = [
     "pytest>=9.1.1",
     "pytest-asyncio>=1.4.0",
     "pytest-mock>=3.15.1",
+    "scipy>=1.15.2,<2",
 ]
 
 [build-system]
