@@ -1,4 +1,5 @@
 import asyncio
+import functools
 import logging
 from typing import Any
 from PySide6 import QtWidgets, QtCore  # type: ignore
@@ -18,6 +19,8 @@ from pyobs.interfaces import (
     BinningState,
     IWindow,
     IGain,
+    GainCapabilities,
+    GainDevice,
     GainState,
     IExposure,
     ExposureState,
@@ -76,10 +79,15 @@ class CameraWidget(BaseWidget, Ui_CameraWidget):
         self.exposure_time_left = 0.0
         self.exposure_progress = 0.0
 
-        # gain and offset are only sent when the user edited them (see _do_expose)
-        self._gain_edited = False
+        # gain and offset are only sent when the user edited them (see _do_expose). One editor per gain
+        # device, a camera without GainCapabilities has just device 0 (spinGain), see _build_gain_rows().
+        self._gain_editors: list[QtWidgets.QWidget] = [self.spinGain]
+        self._gain_labels: list[QtWidgets.QLabel] = [self.label_11]
+        self._gain_with_device = False  # call set_gain with the device argument
+        self._gain_caps_reread = False
+        self._gain_edited: set[int] = set()
         self._offset_edited = False
-        self.spinGain.valueChanged.connect(self._on_gain_edited)
+        self.spinGain.valueChanged.connect(functools.partial(self._on_gain_edited, 0))
         self.spinGainOffset.valueChanged.connect(self._on_offset_edited)
 
     async def open(
@@ -193,12 +201,85 @@ class CameraWidget(BaseWidget, Ui_CameraWidget):
 
     async def _init_gain(self) -> None:
         # gain
+        caps = await self.comm.get_capabilities(self.module, IGain)
+        self._build_gain_rows(caps.devices if caps is not None else [])
         async with self.comm.safe_proxy(self.module, IGain) as proxy:
             if proxy is not None:
                 state = await proxy.wait_for_state(IGain, timeout=_WAIT_FOR_STATE_TIMEOUT)
                 if state is not None:
                     self._update_gain(state)
                 await self.comm.subscribe_state(self.module, IGain, self._update_gain)
+
+    def _build_gain_rows(self, devices: list[GainDevice]) -> None:
+        """Create one row per gain device in groupGain, the offset row comes last.
+
+        Without devices there is only the gain of device 0 (spinGain), as for modules that do not publish
+        GainCapabilities. A device with a list of allowed values gets a combo box, one without a spin box.
+        """
+        # remove the rows of an earlier call, spinGain and label_11 are kept for device 0
+        for editor in self._gain_editors:
+            self.gridLayout.removeWidget(editor)
+            if editor is not self.spinGain:
+                editor.deleteLater()
+        for label in self._gain_labels:
+            self.gridLayout.removeWidget(label)
+            if label is not self.label_11:
+                label.deleteLater()
+        self.spinGain.setVisible(True)
+        self.label_11.setText("Gain:")
+
+        self._gain_with_device = len(devices) > 0
+        self._gain_edited = set()
+        self._gain_editors = []
+        self._gain_labels = []
+        for i, device in enumerate(devices or [GainDevice(label="")]):
+            label = self.label_11 if i == 0 else QtWidgets.QLabel(self.groupGain)
+            if device.label:
+                label.setText(f"Gain ({device.label}):")
+            editor: QtWidgets.QWidget
+            if device.values:
+                editor = QtWidgets.QComboBox(self.groupGain)
+                for value in device.values:
+                    editor.addItem(f"{value:g}", value)
+                editor.currentIndexChanged.connect(functools.partial(self._on_gain_edited, i))
+                if i == 0:
+                    self.spinGain.setVisible(False)
+            elif i == 0:
+                editor = self.spinGain
+            else:
+                editor = QtWidgets.QDoubleSpinBox(self.groupGain)
+                editor.setRange(0, 1e6)
+                editor.valueChanged.connect(functools.partial(self._on_gain_edited, i))
+            self.gridLayout.addWidget(label, i, 0)
+            self.gridLayout.addWidget(editor, i, 1)
+            self._gain_labels.append(label)
+            self._gain_editors.append(editor)
+
+        # the offset belongs to the camera, it comes after the gains
+        row = len(self._gain_editors)
+        self.gridLayout.addWidget(self.label_13, row, 0)
+        self.gridLayout.addWidget(self.spinGainOffset, row, 1)
+
+    def _gain_value(self, device: int) -> float:
+        editor = self._gain_editors[device]
+        if isinstance(editor, QtWidgets.QComboBox):
+            return float(editor.currentData())
+        return editor.value()  # type: ignore[attr-defined]
+
+    def _set_gain_value(self, device: int, gain: float) -> None:
+        editor = self._gain_editors[device]
+        with QtCore.QSignalBlocker(editor):
+            if isinstance(editor, QtWidgets.QComboBox):
+                # the module may use another value than the one asked for, show the closest one
+                values = [editor.itemData(i) for i in range(editor.count())]
+                index = min(range(len(values)), key=lambda i: abs(values[i] - gain))
+                if abs(values[index] - gain) > 1e-6:
+                    log.warning(
+                        "Gain %g of device %d is not in the list of gains, showing %g.", gain, device, values[index]
+                    )
+                editor.setCurrentIndex(index)
+            else:
+                editor.setValue(gain)  # type: ignore[attr-defined]
 
     async def _init_image_format(self) -> None:
         # image format
@@ -252,16 +333,29 @@ class CameraWidget(BaseWidget, Ui_CameraWidget):
         self.comboBinning.setCurrentText(f"{state.x}x{state.y}")
 
     def _update_gain(self, state: GainState):
+        gains = state.gains or [state.gain]
+        # a module that publishes several gains, but no capabilities at connect time (the KL4040 does so
+        # after the camera is open): read them again, once
+        if len(gains) > len(self._gain_editors) and not self._gain_caps_reread:
+            self._gain_caps_reread = True
+            self.run_background(self._reread_gain_caps, state)
+
         # a value the user has edited but not sent yet stays, it is sent with the next exposure
-        if not self._gain_edited:
-            with QtCore.QSignalBlocker(self.spinGain):
-                self.spinGain.setValue(state.gain)
+        for device, gain in enumerate(gains[: len(self._gain_editors)]):
+            if device not in self._gain_edited:
+                self._set_gain_value(device, gain)
         if not self._offset_edited:
             with QtCore.QSignalBlocker(self.spinGainOffset):
                 self.spinGainOffset.setValue(state.offset)
 
-    def _on_gain_edited(self) -> None:
-        self._gain_edited = True
+    async def _reread_gain_caps(self, state: GainState) -> None:
+        caps: GainCapabilities | None = await self.comm.get_capabilities(self.module, IGain)
+        if caps is not None and len(caps.devices) > 1:
+            self._build_gain_rows(caps.devices)
+            self._update_gain(state)
+
+    def _on_gain_edited(self, device: int, *args: Any) -> None:
+        self._gain_edited.add(device)
 
     def _on_offset_edited(self) -> None:
         self._offset_edited = True
@@ -340,9 +434,10 @@ class CameraWidget(BaseWidget, Ui_CameraWidget):
         # KL4040 depends on the mode and binning), and sending the displayed values would overwrite
         # that. Read them before the first await, a state update caused by set_binning() below must
         # not change what is sent. See specs/plans/2026-12-14-gain-device-controls.md.
-        gain = self.spinGain.value() if self._gain_edited else None
+        gains = {device: self._gain_value(device) for device in sorted(self._gain_edited)}
         offset = self.spinGainOffset.value() if self._offset_edited else None
-        self._gain_edited = False
+        with_device = self._gain_with_device
+        self._gain_edited = set()
         self._offset_edited = False
 
         # set binning
@@ -382,11 +477,14 @@ class CameraWidget(BaseWidget, Ui_CameraWidget):
                 await proxy.set_exposure_time(exp_time)
 
         # set gain and offset, if edited
-        if gain is not None or offset is not None:
+        if gains or offset is not None:
             async with self.comm.safe_proxy(self.module, IGain) as proxy:
                 if proxy is not None:
-                    if gain is not None:
-                        await proxy.set_gain(gain)
+                    for device, gain in gains.items():
+                        if with_device:
+                            await proxy.set_gain(gain, device=device)
+                        else:
+                            await proxy.set_gain(gain)
                     if offset is not None:
                         await proxy.set_offset(offset)
 
