@@ -9,6 +9,8 @@ Entries for releases before this file existed were generated from commit subject
 
 ## [Unreleased]
 
+## [2.11.0] - 2026-12-14
+
 ### Added
 
 - Camera page: a module with several gains (`GainCapabilities` of pyobs-core 2.41.0, e.g. the high and low gain of the FLI KL4040) gets one gain row per device. Devices with a list of allowed gains show a combo box, the others a spin box with decimals. Only edited gains are sent, with their `device`. The offset stays a single control. Modules without capabilities look and work as before. Needs pyobs-core >= 2.41.0.
