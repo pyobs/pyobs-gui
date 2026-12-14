@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 from PySide6 import QtCore, QtGui, QtWidgets
 
+from pyobs.interfaces import GainState
 from pyobs_gui.livestream import RawFrame
 from pyobs_gui.videowidget import MJPEG, RAW, VideoWidget, _StreamUrl
 
@@ -256,3 +257,27 @@ def test_settings_round_trip_per_camera(tmp_path: Path) -> None:
     assert third.widgetLiveView.controls.stretch == "linear"
     for w in (widget, other, third):
         w.close()
+
+
+# ── gain ───────────────────────────────────────────────────────────────────
+
+
+def test_gain_state_is_not_sent_back_to_the_module(tmp_path: Path) -> None:
+    widget, _ = _widget(tmp_path)
+    widget.run_background = MagicMock()  # type: ignore[method-assign]
+
+    widget._on_gain_state(GainState(gain=16.5, offset=0))
+
+    assert widget.spinGain.value() == 16.5
+    widget.run_background.assert_not_called()
+    widget.close()
+
+
+def test_gain_edit_is_sent_once(tmp_path: Path) -> None:
+    widget, _ = _widget(tmp_path)
+    widget.run_background = MagicMock()  # type: ignore[method-assign]
+
+    widget.spinGain.setValue(120.5)  # above the old limit of 99.99
+
+    widget.run_background.assert_called_once_with(widget._set_gain, 120.5)
+    widget.close()

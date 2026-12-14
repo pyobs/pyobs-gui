@@ -113,3 +113,4 @@ ADRs that concern `pyobs-gui` live in `pyobs-core`'s `specs/` tree instead (`spe
 
 - [2026-10-14-typed-config-choices.md](2026-10-14-typed-config-choices.md) — **implemented; release pending** (#211). Typed structured-config combo values and
   readable labels; coordinated core capability and provider metadata dependencies.
+- [2026-12-14-gain-device-controls.md](2026-12-14-gain-device-controls.md) — **proposed**. Gain with decimals, offsets from 0 and above 9999, send gain/offset at exposure only when edited (the KL4040 black level was overwritten with 9999), then one row per IGain device (pyobs-core 2.41.0). Checklist in `plans/2026-12-14-gain-device-controls.md`.
