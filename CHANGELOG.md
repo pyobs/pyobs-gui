@@ -9,6 +9,8 @@ Entries for releases before this file existed were generated from commit subject
 
 ## [Unreleased]
 
+## [2.10.2] - 2026-12-14
+
 ### Fixed
 
 - Camera page: the gain accepts decimals (16.5 was shown as 16) and the offset accepts 0 and values above 9999 (15680 was clamped to 9999).
