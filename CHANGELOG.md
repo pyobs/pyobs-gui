@@ -9,6 +9,14 @@ Entries for releases before this file existed were generated from commit subject
 
 ## [Unreleased]
 
+### Fixed
+
+- Camera page: the gain accepts decimals (16.5 was shown as 16) and the offset accepts 0 and values above 9999 (15680 was clamped to 9999).
+- Camera page: gain and offset are only sent before an exposure when the user edited them. Before, both were sent every time, which overwrote values a module sets itself (e.g. the black level of the FLI KL4040 per mode).
+- Camera page: a gain or offset the user has edited is no longer replaced by a state update before it is sent.
+- Live view: the gain accepts values above 99.99, is sent once per finished edit instead of per keystroke, and a state update is no longer sent back to the module.
+- `camerawidget.ui` is in line with the committed `camerawidget_ui.py` again (the value label columns were removed from the generated code earlier).
+
 ## [2.10.1] - 2026-12-04
 
 ### Fixed

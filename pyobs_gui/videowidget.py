@@ -72,6 +72,10 @@ class VideoWidget(BaseWidget, Ui_VideoWidget):
 
         # connect signals
         self.spinExpTime.valueChanged.connect(self.exposure_time_changed)
+        # the range of the .ui is 0 to 99.99, but gains of some cameras are higher; send a value once the
+        # edit is finished instead of with every keystroke
+        self.spinGain.setRange(0, 1e6)
+        self.spinGain.setKeyboardTracking(False)
         self.spinGain.valueChanged.connect(self.gain_changed)
         self.comboMode.currentIndexChanged.connect(self._mode_changed)
         self.widgetLiveView.params_changed.connect(self._stretch_changed)  # type: ignore[missing-attribute]
@@ -270,7 +274,9 @@ class VideoWidget(BaseWidget, Ui_VideoWidget):
         self.spinExpTime.setValue(state.exposure_time)
 
     def _on_gain_state(self, state: GainState) -> None:
-        self.spinGain.setValue(state.gain)
+        # without the blocker the value would be sent back to the module
+        with QtCore.QSignalBlocker(self.spinGain):
+            self.spinGain.setValue(state.gain)
 
     async def _showEvent(self, event: QtGui.QShowEvent) -> None:
         # call base

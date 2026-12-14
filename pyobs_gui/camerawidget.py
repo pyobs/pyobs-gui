@@ -76,6 +76,12 @@ class CameraWidget(BaseWidget, Ui_CameraWidget):
         self.exposure_time_left = 0.0
         self.exposure_progress = 0.0
 
+        # gain and offset are only sent when the user edited them (see _do_expose)
+        self._gain_edited = False
+        self._offset_edited = False
+        self.spinGain.valueChanged.connect(self._on_gain_edited)
+        self.spinGainOffset.valueChanged.connect(self._on_offset_edited)
+
     async def open(
         self,
         modules: list[str] | None = None,
@@ -191,8 +197,7 @@ class CameraWidget(BaseWidget, Ui_CameraWidget):
             if proxy is not None:
                 state = await proxy.wait_for_state(IGain, timeout=_WAIT_FOR_STATE_TIMEOUT)
                 if state is not None:
-                    self.spinGain.setValue(state.gain)
-                    self.spinGainOffset.setValue(state.offset)
+                    self._update_gain(state)
                 await self.comm.subscribe_state(self.module, IGain, self._update_gain)
 
     async def _init_image_format(self) -> None:
@@ -247,8 +252,19 @@ class CameraWidget(BaseWidget, Ui_CameraWidget):
         self.comboBinning.setCurrentText(f"{state.x}x{state.y}")
 
     def _update_gain(self, state: GainState):
-        self.spinGain.setValue(state.gain)
-        self.spinGainOffset.setValue(state.offset)
+        # a value the user has edited but not sent yet stays, it is sent with the next exposure
+        if not self._gain_edited:
+            with QtCore.QSignalBlocker(self.spinGain):
+                self.spinGain.setValue(state.gain)
+        if not self._offset_edited:
+            with QtCore.QSignalBlocker(self.spinGainOffset):
+                self.spinGainOffset.setValue(state.offset)
+
+    def _on_gain_edited(self) -> None:
+        self._gain_edited = True
+
+    def _on_offset_edited(self) -> None:
+        self._offset_edited = True
 
     def _update_image_format(self, state: ImageFormatState):
         self.comboImageFormat.setCurrentText(state.image_format.name)
@@ -319,6 +335,16 @@ class CameraWidget(BaseWidget, Ui_CameraWidget):
         self.run_background(self._do_expose)
 
     async def _do_expose(self) -> None:
+        # Gain and offset are the exception to "send every value shown": they are only sent when the
+        # user edited them. Some modules change them on their own (e.g. the black level of the FLI
+        # KL4040 depends on the mode and binning), and sending the displayed values would overwrite
+        # that. Read them before the first await, a state update caused by set_binning() below must
+        # not change what is sent. See specs/plans/2026-12-14-gain-device-controls.md.
+        gain = self.spinGain.value() if self._gain_edited else None
+        offset = self.spinGainOffset.value() if self._offset_edited else None
+        self._gain_edited = False
+        self._offset_edited = False
+
         # set binning
         async with self.comm.safe_proxy(self.module, IBinning) as proxy:
             if proxy is not None:
@@ -355,11 +381,14 @@ class CameraWidget(BaseWidget, Ui_CameraWidget):
                 # set it
                 await proxy.set_exposure_time(exp_time)
 
-        # set gain and offset
-        async with self.comm.safe_proxy(self.module, IGain) as proxy:
-            if proxy is not None:
-                await proxy.set_gain(self.spinGain.value())
-                await proxy.set_offset(self.spinGainOffset.value())
+        # set gain and offset, if edited
+        if gain is not None or offset is not None:
+            async with self.comm.safe_proxy(self.module, IGain) as proxy:
+                if proxy is not None:
+                    if gain is not None:
+                        await proxy.set_gain(gain)
+                    if offset is not None:
+                        await proxy.set_offset(offset)
 
         # set image type
         image_type = ImageType.OBJECT
