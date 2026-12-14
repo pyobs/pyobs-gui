@@ -1,6 +1,6 @@
 # Plan: gain and offset controls (float gains, large offsets, several gain devices)
 
-Status: in progress (PR A implemented, not merged; PR B not started). Design: `specs/2026-12-14-gain-device-controls.md`.
+Status: PR A merged (pyobs-gui 2.10.2), PR B implemented (not merged). Design: `specs/2026-12-14-gain-device-controls.md`.
 Repos: pyobs-gui (follow-up: pyobs-web-client).
 Depends on: pyobs-core 2.41.0 (released) for step 2 only. KL4040 module: pyobs-flipro branch
 `gui-kl4040` (`5b330ae`), not on `develop` yet.
