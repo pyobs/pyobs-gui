@@ -2691,7 +2691,7 @@ wheels = [
 
 [[package]]
 name = "pyobs-core"
-version = "2.38.0"
+version = "2.41.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -2711,14 +2711,14 @@ dependencies = [
     { name = "slixmpp" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/11/e7/ce257b0dd7ad7d453bcfa43819d1ace935a5d8a9e2335546972a47d6938c/pyobs_core-2.38.0.tar.gz", hash = "sha256:e7a4204c531fa882ed0bcd800f596b51faf8cc5b2d621e408eb55bd22d775f99", size = 523626, upload-time = "2026-12-04T15:02:55.487Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/bd/88/6ce37b59ff08625a176f8de39934c23fb5c8f5ca6851967c0b416cee9657/pyobs_core-2.41.0.tar.gz", hash = "sha256:26e0ae7bdebe463071c07de5e8dfc50df92943710ddd86d008617d00ce8b96f8", size = 528231, upload-time = "2026-12-14T13:01:25.154Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/80/9f/53b3df5a6ab10f0d03c7c444be9028c2348306a108278f645949548a041e/pyobs_core-2.38.0-py3-none-any.whl", hash = "sha256:a85da5545faa55b630a2a850237a198f18d80bbe7f61c80eb1442d0e4e6eee05", size = 776438, upload-time = "2026-12-04T15:02:53.423Z" },
+    { url = "https://files.pythonhosted.org/packages/fd/2c/97910a084ab4d9d9f779f3d2d6aec2858ff0cc2da329d311486349811da2/pyobs_core-2.41.0-py3-none-any.whl", hash = "sha256:4ea2e4a7a8b08ed8d3a1175493e69dc3945d14320ab381ae79b37386c8df566f", size = 781531, upload-time = "2026-12-14T13:01:23.194Z" },
 ]
 
 [[package]]
 name = "pyobs-gui"
-version = "2.10.2"
+version = "2.11.0"
 source = { editable = "." }
 dependencies = [
     { name = "astroplan" },
@@ -2774,7 +2774,7 @@ requires-dist = [
     { name = "matplotlib", specifier = ">=3.10.1,<4" },
     { name = "pandas", specifier = ">=2.2.3" },
     { name = "pydantic", specifier = ">=2.12.5,<3" },
-    { name = "pyobs-core", specifier = ">=2.33.0,<3" },
+    { name = "pyobs-core", specifier = ">=2.41.0,<3" },
     { name = "pyside6-essentials", specifier = ">=6.10.1" },
     { name = "pywin32", marker = "sys_platform == 'win32'", specifier = ">=312" },
     { name = "pyyaml", specifier = ">=6.0.2,<7" },
