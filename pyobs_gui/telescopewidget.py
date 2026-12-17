@@ -236,8 +236,18 @@ class TelescopeWidget(BaseWidget, Ui_TelescopeWidget):
         self._motion_status = state.status
         self.signal_update_gui.emit()
 
+    def _valid_lat(self, value: float | None, name: str) -> bool:
+        """Check for a usable latitude-like value (e.g. telescope reports garbage while homing)."""
+        ok = value is not None and bool(np.isfinite(value)) and -90.0 <= value <= 90.0
+        if not ok and not getattr(self, "_warned_invalid", False):
+            log.warning("Ignoring invalid %s value from telescope: %s", name, value)
+            self._warned_invalid = True
+        elif ok:
+            self._warned_invalid = False
+        return ok
+
     def _on_radec_state(self, state: RaDecState) -> None:
-        if self.observer is not None:
+        if self.observer is not None and self._valid_lat(state.dec, "dec"):
             self._ra_dec = SkyCoord(
                 ra=state.ra * u.deg,  # type: ignore[attr-defined]
                 dec=state.dec * u.deg,  # type: ignore[attr-defined]
@@ -250,7 +260,7 @@ class TelescopeWidget(BaseWidget, Ui_TelescopeWidget):
         self.signal_update_gui.emit()
 
     def _on_altaz_state(self, state: AltAzState) -> None:
-        if self.observer is not None:
+        if self.observer is not None and self._valid_lat(state.alt, "alt"):
             self._alt_az = SkyCoord(
                 alt=state.alt * u.deg,  # type: ignore[attr-defined]
                 az=state.az * u.deg,  # type: ignore[attr-defined]
