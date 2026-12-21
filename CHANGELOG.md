@@ -9,6 +9,8 @@ Entries for releases before this file existed were generated from commit subject
 
 ## [Unreleased]
 
+## [2.12.0] - 2026-12-21
+
 ### Added
 
 - Rotator sidebar widget for modules implementing `IRotation` (field derotators, instrument rotators): angle with a "set..." dialog, mechanical angle if published, and motion status. A module that is only a rotator gets its own page. Needs pyobs-core >= 2.48.0.
