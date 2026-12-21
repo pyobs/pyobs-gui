@@ -15,6 +15,13 @@ Entries for releases before this file existed were generated from commit subject
 
 - Rotator sidebar widget for modules implementing `IRotation` (field derotators, instrument rotators): angle with a "set..." dialog, mechanical angle if published, and motion status. A module that is only a rotator gets its own page. Needs pyobs-core >= 2.48.0.
 
+## [2.11.1] - 2026-12-21
+
+### Fixed
+
+- Telescope page: alt/dec values outside the valid range or not finite (e.g. reported while the telescope is homing) are ignored instead of being used for the sky position, and logged once as a warning.
+- Log view: the filter proxy uses `beginFilterChange`/`endFilterChange` instead of the deprecated `invalidateFilter` on newer Qt versions.
+
 ## [2.11.0] - 2026-12-14
 
 ### Added
