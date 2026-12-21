@@ -23,6 +23,7 @@ from pyobs.interfaces import (
     ITelescope,
     IRoof,
     IFocuser,
+    IRotation,
     IRunning,
     ITemperatures,
     IWeather,
@@ -53,6 +54,7 @@ from .schedulewidget import ScheduleWidget
 from .statuswidget import StatusWidget
 from .telescopewidget import TelescopeWidget
 from .focuswidget import FocusWidget
+from .rotatorwidget import RotatorWidget
 from .temperatureswidget import TemperaturesWidget
 from .weatherwidget import WeatherWidget
 from .cloudcoverwidget import CloudCoverWidget
@@ -108,6 +110,7 @@ MAIN_WIDGETS: List[MainWidgetEntry] = [
     MainWidgetEntry(ITelescope, TelescopeWidget, "Telescope", "msc.telescope"),
     MainWidgetEntry(IRoof, RoofWidget, "Roof", "ph.house"),
     MainWidgetEntry(IFocuser, FocusWidget, "Focuser", "mdi.image-filter-center-focus", sidebar_preferred=True),
+    MainWidgetEntry(IRotation, RotatorWidget, "Rotator", "mdi.rotate-3d-variant", sidebar_preferred=True),
     MainWidgetEntry(IAutoFocus, AutoFocusWidget, "Auto focus", "mdi.chart-bell-curve"),
     MainWidgetEntry(IAcquisition, AcquisitionWidget, "Acquisition", "mdi.target"),
     MainWidgetEntry(IAutoGuiding, AutoGuidingWidget, "Auto guiding", "mdi.crosshairs-gps"),

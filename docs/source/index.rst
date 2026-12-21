@@ -131,7 +131,7 @@ widgets gets one nav entry whose page is a tab widget, one tab per main widget (
 module that is also a filter wheel shows a "Camera" tab, with filter controls in the shared
 sidebar rather than a separate tab); one match keeps a plain, tab-bar-less page; the sidebar itself
 is shared across every tab, so e.g. FITS-header info stays visible while switching tabs. Some
-interfaces (``IFilters``, ``IFocuser``, ``ITemperatures``, ``ICooling``) are *sidebar-preferred*:
+interfaces (``IFilters``, ``IFocuser``, ``IRotation``, ``ITemperatures``, ``ICooling``) are *sidebar-preferred*:
 they fill a sidebar slot on another matched main widget by default, but still get their own page if
 a module implements one of them standalone (e.g. a bare filter-wheel-only module).
 
@@ -182,6 +182,14 @@ Open/close/stop the roof, with live motion and pointing state.
 Focuser — drives ``IFocuser``
 ================================
 Set an absolute focus value, apply/reset a focus offset.
+
+Rotator — drives ``IRotation``
+=================================
+Sidebar widget for a field derotator or instrument rotator. Shows the angle as taken by
+``set_rotation()`` (an offset on top of the tracked orientation for a derotator, otherwise the
+mechanical position), the mechanical angle if the module publishes it, and the motion status.
+"set..." opens a dialog for a new angle. The interface publishes no range, so the module rejects
+angles it cannot reach.
 
 Auto Focus — drives ``IAutoFocus``
 =====================================
