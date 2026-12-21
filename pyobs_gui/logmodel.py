@@ -79,10 +79,23 @@ class LogModelProxy(QtCore.QSortFilterProxyModel):  # type: ignore
 
     def filter_source(self, source: str, show: bool) -> None:
         if show and source in self._filter_source:
+            self._begin_filter_change()
             self._filter_source.remove(source)
-            self.invalidateFilter()
+            self._end_filter_change()
         elif not show and source not in self._filter_source:
+            self._begin_filter_change()
             self._filter_source.append(source)
+            self._end_filter_change()
+
+    def _begin_filter_change(self) -> None:
+        # newer Qt deprecates invalidateFilter() in favour of begin/endFilterChange()
+        if hasattr(self, "beginFilterChange"):
+            self.beginFilterChange()
+
+    def _end_filter_change(self) -> None:
+        if hasattr(self, "endFilterChange"):
+            self.endFilterChange()
+        else:
             self.invalidateFilter()
 
 
