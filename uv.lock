@@ -2696,7 +2696,7 @@ wheels = [
 
 [[package]]
 name = "pyobs-core"
-version = "2.54.0"
+version = "2.62.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -2716,9 +2716,9 @@ dependencies = [
     { name = "slixmpp" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/a9/8f/d0614f37d310df5cbc2c416f226e94f9e498c506c5d350e0d0e4b3025bea/pyobs_core-2.54.0.tar.gz", hash = "sha256:ed4ef31aac70e97e8b8087dfa49a0d65139b757e0abc1b4fdd1e5a1e3b873ab4", size = 548524, upload-time = "2026-12-22T16:03:47.523Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/2f/c5/c8b2c042680f8728e32d6a83a0020b8f7d2cd1584410b6e205c687376e1a/pyobs_core-2.62.0.tar.gz", hash = "sha256:ec14529c4a518c074751b62f10147ed2ebd8f65cd4eb7add6a92b8cf7305a2e5", size = 573617, upload-time = "2026-12-31T15:59:15.909Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0b/80/e598c4a03ed6173bf8a7828f7ac666275b84a366aaef43828707a67bb0d2/pyobs_core-2.54.0-py3-none-any.whl", hash = "sha256:e08e790a5b256f89e38b21ff5dee79c03d579e02c2aace1a55c7575a641535d8", size = 804442, upload-time = "2026-12-22T16:03:46.253Z" },
+    { url = "https://files.pythonhosted.org/packages/0a/b6/81fc0a166027d6a651019e44ab63d329e725c6eee164480b1d344c0bb2b2/pyobs_core-2.62.0-py3-none-any.whl", hash = "sha256:add5e0784cdbc0d46246bd8b3fe3b2e36146accf1485804ef5e9d82b1cc18b51", size = 834210, upload-time = "2026-12-31T15:59:14.409Z" },
 ]
 
 [[package]]
@@ -2779,7 +2779,7 @@ requires-dist = [
     { name = "matplotlib", specifier = ">=3.10.1,<4" },
     { name = "pandas", specifier = ">=2.2.3" },
     { name = "pydantic", specifier = ">=2.12.5,<3" },
-    { name = "pyobs-core", specifier = ">=2.48.0,<3" },
+    { name = "pyobs-core", specifier = ">=2.62.0,<3" },
     { name = "pyside6-essentials", specifier = ">=6.10.1" },
     { name = "pywin32", marker = "sys_platform == 'win32'", specifier = ">=312" },
     { name = "pyyaml", specifier = ">=6.0.2,<7" },

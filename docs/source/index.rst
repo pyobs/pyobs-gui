@@ -237,6 +237,11 @@ Cooling — drives ``ICooling``
 Set/get the cooling setpoint. Normally a sidebar block on a camera page; a cooling-only module
 gets its own page.
 
+Handover — drives ``IHandover``
+================================
+Shows whether devices can be unplugged, takes them out of service and brings them back. Without a
+status from the last minute it says not to unplug anything.
+
 
 Keyboard shortcuts
 *******************

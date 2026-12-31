@@ -19,6 +19,7 @@ from pyobs.interfaces import (
     IAutoGuiding,
     ICamera,
     ICooling,
+    IHandover,
     Interface,
     ITelescope,
     IRoof,
@@ -48,6 +49,7 @@ from .camerawidget import CameraWidget
 from .coolingwidget import CoolingWidget
 from .filterwidget import FilterWidget
 from .fitsheaderswidget import FitsHeadersWidget
+from .handoverwidget import HandoverWidget
 from .modewidget import ModeWidget
 from .roboticwidget import RoboticWidget
 from .schedulewidget import ScheduleWidget
@@ -136,6 +138,7 @@ MAIN_WIDGETS: List[MainWidgetEntry] = [
     # regress robotic-module support
     MainWidgetEntry(IRobotic, RoboticWidget, "Robotic", "mdi.robot"),
     MainWidgetEntry(IRoboticScheduler, ScheduleWidget, "Scheduler", "mdi.calendar-clock"),
+    MainWidgetEntry(IHandover, HandoverWidget, "Handover", "fa5s.plug"),
     # generic schema-driven form for any module implementing IStructuredConfig (#154); not
     # sidebar_preferred -- it's a main page in its own right, not a cross-interface demotion
     # candidate. A module also matching a specialized main widget (e.g. the FTS: ISpectrograph +
