@@ -9,9 +9,15 @@ Entries for releases before this file existed were generated from commit subject
 
 ## [Unreleased]
 
+## [2.13.0] - 2026-12-31
+
 ### Added
 
-- Page for modules implementing `IHandover`, which take devices out of service: shows whether they can be unplugged and what every device is doing, with buttons to take them out of service and to bring them back. Without a current status it says not to unplug anything. Needs pyobs-core >= 2.62.0.
+- Page for modules implementing `IHandover`, which take devices out of service: shows whether they can be unplugged and what every device is doing, with buttons to take them out of service and to bring them back. Without a current status it says not to unplug anything.
+
+### Changed
+
+- Needs pyobs-core >= 2.62.0 (before: 2.48.0).
 
 ## [2.12.0] - 2026-12-21
 
